@@ -1,0 +1,12 @@
+SELECT eeu.`order_child_no`,eeu.`std_e_id`, vrdt.uuc_e_id,vrdt.spec_Value, vrdt.avg_std, 
+format(eeu.error2, length(substring_index(eeu.`resolution`,'.',-1))) as error2, eeu.`resolution`, 
+format((vrdt.avg_std-eeu.error2), length(substring_index(eeu.`resolution`,'.',-1))) as std_value, 
+format(vrdt.avg_uuc, length(substring_index(vrdt.`resolution`,'.',-1))) as uuc_value, 
+format((vrdt.avg_uuc-round((vrdt.avg_std-eeu.error2), length(substring_index(eeu.`resolution`,'.',-1)))), 
+length(substring_index(eeu.`resolution`,'.',-1))) as error1, eeu.`exp_uncert` 
+FROM `error_exp_uncert` eeu, view_raw_data_t vrdt 
+WHERE eeu.`order_child_no`=vrdt.order_child_no AND
+ eeu.std_e_id = vrdt.std_e_id AND
+ eeu.id=vrdt.id AND
+ eeu.specified_value = vrdt.spec_Value AND
+ eeu.`order_child_no`='191' order by vrdt.id

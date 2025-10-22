@@ -1,0 +1,44 @@
+<?php
+
+class Cryptor{
+
+  private $encrypt_method = "AES-256-CBC";
+        
+  private $secret_key = "XDT-YUGHH-GYGF-YUTY-GHRGFR";
+    
+  private $iv = "DFYTYUITYUIUYUGYIYT";
+
+ public function __construct() {
+
+ }
+/*
+ function decryptId($id){
+    $id = base64_decode($id);
+    $key = hash('sha256', $this->secret_key);
+    $iv = substr(hash('sha256', $this->iv), 0, 16);
+    $id = openssl_decrypt($id, $this->encrypt_method, $key, 0, $iv);
+    return $id;
+    }
+*/
+    function decryptId($id){
+    	$encrypt_method = "AES-256-CBC";
+    	$secret_key = "XDT-YUGHH-GYGF-YUTY-GHRGFR";
+    	$iv = "DFYTYUITYUIUYUGYIYT";
+        $id = base64_decode($id);
+        //$key = hash('sha256', $this->secret_key);
+    	$key = hash('sha256', $secret_key);
+        //$iv = substr(hash('sha256', $this->iv), 0, 16);
+    	$iv = substr(hash('sha256', $iv), 0, 16);
+        $id = openssl_decrypt($id, $encrypt_method, $key, 0, $iv);
+        return $id;
+    }
+    function encryptId($id){
+        $key = hash('sha256', $this->secret_key);
+        $iv = substr(hash('sha256', $this->iv), 0, 16);
+        $id = openssl_encrypt($this->id, $this->encrypt_method, $key, 0, $iv);
+        $id = base64_encode($id);
+        return $id;
+        }
+
+}
+?>

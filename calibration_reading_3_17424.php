@@ -1,0 +1,380 @@
+<?php include('config/db.php') ?>
+<?php
+//$q = "SELECT * FROM work_order_chd where order_mst_id ='".$_GET['work_order_id']."'"; echo $q;
+if(isset($_GET['id'])){
+    $user = $conn->query("SELECT * FROM work_order_chd where order_mst_id =".$_GET['work_order_id']);
+    foreach($user->fetch_array() as $k =>$v){
+	$meta[$k] = $v;
+}
+}
+$ltype=$_SESSION['role_id']; //echo $ltype; 
+$lid=$_SESSION['login_id'];
+$ip=$_SERVER['REMOTE_ADDR']; 
+$t=date("Y-m-d h:i:s");
+?>
+			
+<div class="col-12">
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-2 text-center" style="border-right:1px solid #ccc;padding: 10px 0;"><img src="uploads/iso.gif" height="100px"></div>
+        <div class="col-md-4 border-end text-center" style="border-right:1px solid #ccc;padding: 30px 0;"><h4>Calibration Certificate</h4></div>
+        <div class="col-md-2 text-center" style="border-right:1px solid #ccc;padding: 10px 0;"><img src="uploads/dysin_logo.gif" height="100px"></div>
+        <div class="col-md-4 border-end" ><h3>DYSIN Internation Ltd</h3>Calibration Laboratory<br>2/K, Road-04,Plot-19, Rupnagar I/A<br>Mirpur, Dhaka-1216</div>
+    </div>
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-9" style="border-right:1px solid #ccc;">Form </div>
+        <div class="col-md-3"></div>
+    </div>
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-3">Certificate No: </div><div class="col-md-3"></div>
+        <div class="col-md-3">Date of Issue:</div><div class="col-md-3">
+            <?php
+                $orgDate = $meta['issue_date'];  
+                $newDate = date("d-m-Y", strtotime($orgDate));  
+                echo $newDate;
+            ?>
+        </div>
+    </div>
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-3">Date of Calibration: </div>
+        <div class="col-md-3">
+            <?php
+                $orgDate1 = $meta['due_date'];  
+                $newDate1 = date("d-m-Y", strtotime($orgDate1));  
+                echo $newDate1;
+            ?>
+        </div>
+        <div class="col-md-3">Reco Due Date:</div>
+        <div class="col-md-3">
+            <?php
+                $orgDate1 = $meta['due_date'];  
+                $newDate1 = date("d-m-Y", strtotime($orgDate1));  
+                echo $newDate1;
+            ?>
+        </div>
+    </div>
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-6" style="border-right:1px solid #ccc;">CustomerName and  Address </div>
+        <div class="col-md-3" style="border-right:1px solid #ccc">Receipt No.:</div>
+        <div class="col-md-3"></div>
+    </div>
+    <div class="row" style="border:1px solid #ccc">
+        <div class="col-md-6" style="border-right:1px solid #ccc;">
+            <?php
+            $add="SELECT address from customer where cus_company_code='".$meta['customer_id']."'";
+            $resa=mysqli_query($conn,$add);
+            while($a_r=mysqli_fetch_array($resa)){
+                echo $a_r['address']; 
+            }
+            ?>
+            </div>
+        <div class="col-md-3" style="border-right:1px solid #ccc">
+            Date of Receipt :<br>
+            Condition of Receipt :<br>
+            Location :
+        </div>
+        <div class="col-md-3">
+            <?php 
+                echo $newDate1;echo'<br>';
+                echo 'Saisfactory';echo'<br>';
+                echo 'Calibration Lab';
+            ?>
+        </div>
+    </div>
+</div>
+<!-- End Head -->
+<div style="height:15px"></div>
+
+<div class="col-lg-12">
+	<div class="card card-outline card-primary">
+		<div class="card-body">
+		<?php if($_GET['r']=='create_table'){?>
+		<form id="manage-raw-data"> 
+		<?php } ?>
+		
+		
+		<div class="row">
+			
+		<script type="text/javascript">
+		
+        function addRows(){
+            for (let b = 0; b < 5; b++) {
+        	var table = document.getElementById('emptbl');
+        	var rowCount = table.rows.length;
+        	var cellCount = table.rows[0].cells.length; 
+        	var row = table.insertRow(rowCount);
+        	for(var i =0; i <= cellCount; i++){
+        		var cell = 'cell'+i;
+        		cell = row.insertCell(i);
+        		var copycel = document.getElementById('col'+i).innerHTML;
+        		cell.innerHTML=copycel;
+        		if(i == 10){ 
+        			var radioinput = document.getElementById('col6').getElementsByTagName('input'); 
+        			for(var j = 0; j <= radioinput.length; j++) { 
+        				if(radioinput[j].type == 'radio') { 
+        					var rownum = rowCount;
+        					radioinput[j].name = 'gender['+rownum+']';
+        				
+        			}
+        		}
+        	}
+        }
+        
+         }
+        }
+
+
+        function deleteRows(){
+        	var table = document.getElementById('emptbl');
+        	var rowCount = table.rows.length;
+        	if(rowCount > '2'){
+        		var row = table.deleteRow(rowCount-1);
+        		rowCount--;
+        	}
+        	else{
+        		alert('There should be atleast one row');
+        	}
+        }
+    </script>
+    <div class="col-md-12"> 
+    <?php
+	    if($_GET['r']=='c'){
+	?>
+	<form action="welcome.php?page=calibration_reading_3&id=<?php echo $_GET['id']?>&cusID=<?php echo $_GET['cusID']?>&service_id=<?php echo $_GET['service_id']?>&work_order_id=<?php echo $_GET['work_order_id']?>&r=create_table" method="post">
+    <input type="hidden" name="r" value="create_table">
+    <table class="table" style="width:100%">
+        <tr>
+            <td>
+                <label for="" class="control-label">Rows</label>
+                <input type="text" class="form-control" name="rows" id="rows"></td>
+            <td>
+                <label for="" class="control-label">Number of Trials</label>
+                <input type="text" class="form-control" name="trials" id="trials">
+            </td>
+            <td>
+                <label for="" class="control-label">Action</label>
+                <input type="submit" class="form-control btn btn-flat  bg-gradient-primary mx-2 " >
+            </td>
+        </tr>   
+    </table>
+    
+    <?php }else if($_GET['r']=='create_table'){ ?>
+		<div class="row">
+		    <style>
+            /* CSS for responsive table */
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+            th {
+                background-color: #f2f2f2;
+            }
+            /* CSS for responsive form */
+            input[type=text] {
+                width: 100%;
+                padding: 8px;
+                box-sizing: border-box;
+            }
+            input[type=submit] {
+                width: 100%;
+                padding: 10px;
+                margin-top: 10px;
+                box-sizing: border-box;
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                cursor: pointer;
+            }
+            input[type=submit]:hover {
+                background-color: #45a049;
+            }
+        </style>
+        </head>
+        <body>
+       <?php
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $rows = $_POST['rows'];
+            $trials = $_POST['trials'];
+        
+            // Create dynamic table header
+            $tableHeader = "<tr><th>ID</th><th>Specific Value</th>";
+            for ($i = 1; $i <= $trials; $i++) {
+                $tableHeader .= "<th style='background-color:#ffefc2'>STD $i</th>";
+            }
+                for ($i = $trials+1; $i <= 2*$trials; $i++) {
+                    $j=$i-$trials;
+                $tableHeader .= "<th style='background-color:#daeff5'>UUC $j</th>";
+            }
+            $tableHeader .= "</tr>";
+        
+            // Display form with dynamic rows and input fields
+            echo "<table>";
+            echo $tableHeader;
+        
+            for ($rowNum = 1; $rowNum <= $rows; $rowNum++) {
+                echo "<tr>";
+                echo "<td>$rowNum</td>";
+                echo "<td><input type='text' name='parameter_name[]' class='form-control form-control-sm'></td>"; // Name field
+        
+                for ($trialNum = 1; $trialNum <= 2*$trials; $trialNum++) {
+                    echo "<td><input type='text' name='t{$rowNum}[]' class='form-control form-control-sm'></td>"; // Trial fields
+                }
+                echo "</tr>";
+            }
+        
+            echo "</table>";
+        }
+        ?>
+		<?php } ?>
+	<input type="hidden" name="id" value="<?php echo isset($meta['id']) ? $meta['id']: '' ?>">
+	<input type="hidden" name="user" id="user" class="form-control" value="<?php echo $lid ?>" >
+	<input type="hidden" name="entry_by" id="user" class="form-control" value="<?php echo $lid ?>" >
+	<input type="hidden" name="ip" id="ip" class="form-control" value="<?php echo $ip; ?>" >
+	<input type="hidden" name="created_at" id="created_at" class="form-control" value="<?php echo $t; ?>" >
+	<input type="hidden" name="service_id" id="service_id" class="form-control" value="<?php echo $_GET['service_id']?>" >
+	<?php if(isset($meta['id'])!= ''){ ?>
+	<input type="hidden" name="updated_at" id="updated_at" class="form-control" value="<?php echo $t; ?>" >
+	<?php } ?>
+    
+    <input type="hidden" class="form-control" name="work_instruction_no" value="<?php echo isset($meta['work_instruction_no']) ? $meta['work_instruction_no'] : '' ?>">
+	<input type="hidden" class="form-control" name="Company_Code" value="<?php echo isset($meta['customer_id']) ? $meta['customer_id'] : '' ?>">
+	<input type="hidden" class="form-control" name="checked_by" value="<?php echo isset($meta['checked_by']) ? $meta['checked_by'] : '' ?>">
+	<input type="hidden" class="form-control" name="reading_frequence_no" value="<?php echo isset($meta['reading_frequence_no']) ? $meta['reading_frequence_no'] : '' ?>">
+	<input type="hidden" class="form-control" name="value" value="0.00">
+	<input type="hidden" class="form-control" name="uuc_e_id" value="<?php echo isset($meta['eq_uuc']) ? $meta['eq_uuc'] : '' ?>">
+	<input type="hidden" class="form-control" name="std_e_id" value="<?php echo isset($meta['eq_standard']) ? $meta['eq_standard'] : '' ?>">
+	<input type="hidden" class="form-control" name="order_child_no" value="<?php echo isset($meta['id']) ? $meta['id'] : '' ?>">
+	<input type="hidden" class="form-control" name="order_no" value="<?php echo isset($meta['order_mst_id']) ? $meta['order_mst_id'] : '' ?>">
+	<?php
+	    if($_GET['r']=='c'){}else{
+	?>
+	<div style="height:10px">&nbsp;</div>
+	<button class="form-control btn btn-flat  bg-gradient-primary mx-2" form="manage-raw-data">Add Standard Value</button>
+	<?php } ?>
+	</div>
+	</div>
+    </form>
+    </div>
+	</div>
+</div>
+
+		        <table class="table table-success table-striped" style="border-radius:6px;">
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">Specific Value</th>
+                      <th scope="col">Std1</th>
+                      <th scope="col">Std2</th>
+                      <th scope="col">Std3</th>
+                      <th scope="col">UUC1</th>
+                      <th scope="col">UUC2</th>
+                      <th scope="col">UUC3</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    
+                    <?php
+					$i = 1;
+					$level=$_SESSION['role_id'];
+					//$q="SELECT * from raw_data where order_no='".$meta['order_mst_id']."' order by id ASC";//echo $q;
+					$qry = $conn->query("SELECT * from raw_data where order_no='".$meta['order_mst_id']."' order by id ASC"); 
+					while($row= $qry->fetch_assoc()):
+					?>
+					<tr>
+                      <th scope="row"><?php echo $i++ ?></th>
+                      <td><?php echo $row['specified_value']; ?></td>
+                      <td><?php echo $row['t1']; ?></td>
+                      <td><?php echo $row['t2']; ?></td>
+                      <td><?php echo $row['t3']; ?></td>
+                      <td><?php echo $row['t4']; ?></td>
+                      <td><?php echo $row['t5']; ?></td>
+                      <td><?php echo $row['t6']; ?></td>
+                      <td class="text-center">
+						<button type="button" class="btn btn-default btn-sm btn-flat border-info wave-effect text-info dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
+	                      Action
+	                    </button>
+	                    <div class="dropdown-menu" style="">
+	                      <a class="dropdown-item delete_raw_data" href="javascript:void(0)" data-id="<?php echo $row['id'] ?>">Delete</a>
+	                    </div>
+					</td>
+                    </tr>
+					<?php endwhile ?>
+                   </tbody>
+                </table>
+<script>
+    $(document).ready(function(){
+		$('#list').dataTable()
+	$('.view_equipment').click(function(){
+		uni_modal("<i class='fa fa-id-card'></i> equipment Details","view_equipment.php?id="+$(this).attr('data-id'))
+	})
+	$('.delete_raw_data').click(function(){
+	_conf("Are you sure to delete this Reading?","delete_raw_data",[$(this).attr('data-id')])
+	})
+	})
+	function delete_raw_data($id){
+		start_load()
+		$.ajax({
+			url:'ajax.php?action=delete_raw_data',
+			method:'POST',
+			data:{id:$id},
+			success:function(resp){
+				if(resp==1){
+					alert_toast("Data successfully deleted",'success')
+					setTimeout(function(){
+						location.reload()
+					},500)
+
+				}
+			}
+		})
+	}
+	
+	
+	
+    $(document).ready(function() {
+    $('#cc').on('change', function() {
+    var cc = this.value;
+    $.ajax({
+    url: "fetch_subcat_by_cat.php",
+    type: "POST",
+    data: {
+    cc: cc
+    },
+    cache: false,
+    success: function(result){
+    $("#branch").html(result);
+    }
+    });
+    });
+    });
+    </script>
+
+<script>
+	$('#manage-raw-data').submit(function(e){
+		e.preventDefault()
+		start_load()
+		$.ajax({
+			url:'cal_save.php',
+			data: new FormData($(this)[0]),
+		    cache: false,
+		    contentType: false,
+		    processData: false,
+		    method: 'POST',
+		    type: 'POST',
+			success:function(resp){
+				if(resp == 1){
+					alert_toast('Data successfully saved',"success");
+					setTimeout(function(){
+						location.reload()
+						//location.href = 'welcome.php?page=list_of_account_head'
+					},700)
+				}
+			}
+		})
+	})
+</script>
